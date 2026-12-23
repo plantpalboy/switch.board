@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.svg" width="100%" alt="switchboard: share one gpu between your programs"></p>
+
 # Switchboard
 
 **A Windows tray app that starts, stops and shares one GPU between your background programs.** Plain code, no AI.
@@ -5,6 +7,9 @@
 If you run a bunch of local AI and GPU stuff on one PC (ComfyUI, Ollama, render jobs, batch scripts, little web
 apps), they all fight over the same card. Switchboard gives them a queue: one GPU job at a time, each for a set time
 or until it finishes, and it checks free RAM and GPU memory before anything starts.
+
+<p align="center"><img src="docs/patch-bay.png" width="900" alt="The patch-bay window: a GPU cable runs to the program that has the GPU, with RAM and GPU memory bars, the queue and a log"></p>
+<p align="center"><sub>The patch bay with demo programs: one job has the GPU, two more wait in the queue.</sub></p>
 
 - **Tray icon** that shows who has the GPU (green: free or home program, amber: lent to a job, red: something stopped
   that nobody stopped).

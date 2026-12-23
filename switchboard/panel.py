@@ -148,7 +148,7 @@ class PatchBay:
             c.create_text(x, y, text=text, fill=color, font=font, anchor=anchor, tags="dyn")
 
         y = y0 + 12
-        glow_text(x0 + 14, y, f"GPU ▸ {h['text']}"[:96], HOLDER_TEXT.get(h["color"], T.PHOSPHOR), mono_b)
+        glow_text(x0 + 14, y, f"GPU ▸ {h['text']}"[:44], HOLDER_TEXT.get(h["color"], T.PHOSPHOR), mono_b)
         y += 26
         m = v.get("memory") or {}
         mid = (x0 + x1) // 2
@@ -213,7 +213,7 @@ class PatchBay:
         c.create_oval(sx - 34, sy - 34, sx + 34, sy + 34, fill=T.BRASS_DARK, outline=T.ENGRAVE, width=2, tags="dyn")
         c.create_oval(sx - 26, sy - 26, sx + 26, sy + 26, fill=T.BRASS, outline=T.BRASS_LIGHT, width=2, tags="dyn")
         c.create_oval(sx - 11, sy - 11, sx + 11, sy + 11, fill=T.JACK_HOLE, tags="dyn")
-        self._plate(sx, sy + 50, "GPU · RTX 3090", 112)
+        self._plate(sx, sy + 50, "GPU", 112)
         for key, (x, y, r) in self.jacks.items():
             status = r["status"]
             lamp, glow = LAMP_COLORS.get(status, LAMP_COLORS["unknown"])

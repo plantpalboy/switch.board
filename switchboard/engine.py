@@ -128,7 +128,7 @@ class Engine:
                 base = {"who": "unknown", "color": "grey", "text": "Checking..."}
             elif st.get("lent"):
                 until = time.strftime("%H:%M", time.localtime(st.get("until") or 0))
-                who = st.get("who") or "another program"
+                who = (st.get("who") or "another program").removeprefix("Switchboard: ")
                 if q.current and q.phase == "asking":
                     text = f"Waiting for {self.home.name} to free the GPU for {q.current.name}"
                 else:
