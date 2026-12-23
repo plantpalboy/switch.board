@@ -1,0 +1,6 @@
+# A small web app that doesn't use the GPU. Switchboard can still start and stop it and watch its port.
+name = "dashboard"
+start = { command = "python -m http.server 8090", cwd = "C:/Projects/dashboard" }
+process = "http.server 8090"
+port = 8090
+gpu = "none"

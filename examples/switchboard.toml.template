@@ -1,0 +1,10 @@
+# Template for a program's join file. Save it as switchboard.toml in the program's folder (or in Switchboard's
+# programs\ folder) and change the lines below. Then: switchboard reload
+name = "my-gpu-app"
+start = { command = "python -m my_gpu_app run", cwd = "C:/Projects/my-gpu-app" }
+# stop = { kill = true }          # default for a command: ends what it started
+process = "my_gpu_app"             # text in its command line, so Switchboard can find and end it
+gpu = "heavy"                      # heavy, light or none
+run_for = "until-done"             # or "30m": how long one GPU turn lasts
+needs_ram_gb = 6                   # free system RAM it needs to start (checked before every turn)
+needs_vram_gb = 12                 # free GPU memory it needs (checked once the card is free)

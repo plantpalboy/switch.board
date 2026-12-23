@@ -1,0 +1,66 @@
+# Switchboard settings. Copy this file to config.toml (same folder) and change what you need.
+# config.toml is ignored by git, so your paths never end up in the repo.
+# Check it any time with:  switchboard check
+
+# Folders to look in for switchboard.toml join files (one per program). Up to two folders deep.
+join_dirs = [
+  # "C:/Projects",
+]
+# Join files kept beside Switchboard (any name ending .toml). Copy the ones you want from examples/programs/.
+programs_dir = "programs"
+poll_seconds = 5
+# Programs that grab the GPU on their own schedule. While one of these is running, the queue waits.
+lock_while_running = [
+  # "batch upscale",
+]
+
+# Optional: a "home program" that holds the GPU most of the time and lends it to queued jobs.
+# Leave this off if you don't have one; the GPU is then simply free and jobs take turns.
+# To make your own app a home program, it needs to answer the small lend API in LEND_API.md
+# (examples/lend_api/ has a drop-in Python version).
+[home]
+enabled = false
+name = "Renderer"
+url = "http://127.0.0.1:8421"
+lend_path = "/api/gpu-lend"
+headers = {}                    # extra headers your app's API wants, e.g. { "X-Requested-By" = "switchboard" }
+pause_file = ""                 # optional: a file that tells your app's watchdog to stand down during a full stop
+processes = []                  # what a full stop ends, e.g. ["my_renderer.py"]
+start_task = ""                 # a Windows scheduled task that starts it, or...
+start_command = ""              # ...a command line
+start_cwd = ""
+break_limit_min = 60            # one GPU break, all queued jobs in it
+rest_between_breaks_min = 10    # it gets the GPU back for at least this long between breaks
+lend_step_min = 10              # if Switchboard crashes, the home program takes the GPU back within this long
+renew_every_min = 5
+ready_timeout_min = 6           # how long it may take to free the GPU after a lend starts
+
+[ollama]
+enabled = true
+url = "http://127.0.0.1:11434"
+# Fill in to get a Start button for Ollama, e.g. the Ollama app's path:
+# start_command = '"%LOCALAPPDATA%\Programs\Ollama\ollama app.exe"'
+start_command = ""
+process = "ollama*.exe"
+
+[memory]
+min_free_ram_gb = 4     # keep at least this much RAM free when any job starts
+min_free_vram_gb = 2    # and this much GPU memory free for heavy GPU jobs
+nvidia_smi = "nvidia-smi"
+
+[server]
+# "127.0.0.1" keeps the phone page on this PC only (the safe default).
+# Use "0.0.0.0" to open it to your home network and any VPN range listed below. It never answers other addresses.
+listen = "127.0.0.1"
+port = 8400
+phone_page = true
+allowed_networks = ["127.0.0.0/8", "::1/128", "192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12", "100.64.0.0/10"]  # last one: Tailscale
+# If you open the phone page by your PC's name (e.g. http://my-pc:8400), add that name here:
+allowed_hostnames = []
+
+# You can also list a program right here instead of a join file:
+# [[program]]
+# name = "my-gpu-app"
+# start = { command = "python -m my_gpu_app run", cwd = "C:/Projects/my-gpu-app" }
+# gpu = "heavy"
+# run_for = "30m"

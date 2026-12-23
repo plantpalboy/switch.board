@@ -1,0 +1,7 @@
+# A batch job that runs until it's done, started by a Windows scheduled task.
+name = "batch upscale"
+start = { task = "Batch Upscale" }
+gpu = "heavy"
+run_for = "until-done"
+needs_ram_gb = 6
+needs_vram_gb = 10

@@ -1,0 +1,29 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow psutil pytest
+      - name: pystray (Windows only; it needs a desktop)
+        if: runner.os == 'Windows'
+        run: python -m pip install pystray
+      - run: python -m pytest -q
+      - name: tray module imports
+        if: runner.os == 'Windows'
+        run: python -c "import switchboard.tray, switchboard.panel, switchboard.app"
+      - name: command works
+        run: |
+          python -m switchboard --version
+          python -m switchboard check --config config.example.toml

@@ -1,0 +1,8 @@
+# ComfyUI as a program you can start, stop and give GPU turns to.
+name = "ComfyUI"
+start = { command = "python main.py --port 8188", cwd = "C:/AI/ComfyUI" }
+process = "ComfyUI*main.py"
+port = 8188
+gpu = "heavy"
+run_for = "30m"
+needs_vram_gb = 8

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a0c">
+<title>Switchboard</title>
+<style>
+  :root {
+    --chassis-dark:#070a0c; --chassis:#0d1216; --grid:#131c22; --chassis-light:#1a252d;
+    --steel:#182128; --steel-light:#3a4c59; --steel-dark:#0b1014; --hole:#030506; --engrave:#a8c0cf;
+    --amber:#ffb02e; --amber-dim:#2b1d06; --red:#ff3b30;
+    --ph-bg:#020905; --ph:#00ff66; --ph-mid:#1eb85c; --ph-dim:#0f522a; --cable:#0f171c;
+    --mono: Consolas, "Cascadia Mono", "Lucida Console", "Courier New", monospace;
+    --plate: Consolas, "Bahnschrift Condensed", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; min-height:100%; }
+  body {
+    background:
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(0deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--chassis);
+    color: var(--engrave); font-family: var(--mono);
+    padding: max(8px, env(safe-area-inset-top)) 8px 12px;
+  }
+  .plate {
+    background: linear-gradient(180deg, var(--steel) 0%, var(--chassis-dark) 100%);
+    border: 1px solid var(--steel-light); color: var(--engrave); font-family: var(--plate);
+    font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center;
+    border-radius: 2px;
+  }
+  h1.plate { margin: 0 0 8px; font-size: 14px; padding: 6px 4px; color: var(--ph); border-color: var(--ph-dim); }
+  .screen {
+    position: relative; background: var(--ph-bg); border: 6px solid #050708; outline: 1px solid var(--steel-light);
+    padding: 10px 10px 8px; margin-bottom: 10px; color: var(--ph); text-shadow: 0 0 6px rgba(0,255,102,.45);
+    font-size: 13px; line-height: 1.45; overflow: hidden;
+  }
+  .screen::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background: repeating-linear-gradient(180deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px);
+  }
+  .gpu { font-weight: bold; font-size: 14px; }
+  .gpu.amber { color: var(--amber); text-shadow: 0 0 6px rgba(255,176,46,.6); }
+  .gpu.red { color: var(--red); text-shadow: 0 0 6px rgba(255,79,56,.6); }
+  .gpu.grey { color: var(--ph-dim); }
+  .bar { display:flex; align-items:center; gap:6px; }
+  .bar .cells { flex:1; display:grid; grid-template-columns: repeat(24, 1fr); gap:2px; height:10px; }
+  .bar .cells i { background:#08261a; }
+  .bar .cells i.on { background: currentColor; box-shadow: 0 0 4px currentColor; }
+  .dim { color: var(--ph-dim); text-shadow:none; }
+  .mid { color: var(--ph-mid); }
+  .msg { color: var(--amber); text-shadow: 0 0 5px rgba(255,176,46,.5); }
+  .q { display:flex; justify-content:space-between; gap:6px; align-items:center; }
+  .q button { font: inherit; font-size: 11px; background: transparent; color: var(--ph-mid); border:1px solid var(--ph-dim);
+              padding: 1px 6px; position: relative; z-index: 1; }
+  .jacks { display:grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px 6px; margin-bottom: 10px; }
+  .jack { background: none; border: 0; padding: 0; color: inherit; font: inherit; display:flex; flex-direction:column;
+          align-items:center; gap:4px; cursor:pointer; }
+  .lamp { width:14px; height:14px; border-radius:50%; background: var(--amber-dim); border:2px solid var(--steel-dark); }
+  .lamp.on { background: var(--amber); box-shadow: 0 0 10px 3px rgba(255,176,46,.55); }
+  .lamp.starting { background: var(--amber); animation: blink 1s steps(2) infinite; }
+  .lamp.trouble { background: var(--red); box-shadow: 0 0 10px 3px rgba(255,59,48,.6); }
+  @keyframes blink { 50% { background: var(--amber-dim); } }
+  .socket { width:40px; height:40px; border-radius:50%; position:relative;
+            background: radial-gradient(circle at 50% 50%, var(--hole) 0 32%, var(--steel-dark) 34%, var(--steel) 42%,
+                        var(--steel-light) 58%, var(--steel) 72%, var(--steel-dark) 100%); }
+  .socket.holds::after { content:""; position:absolute; inset:9px; border-radius:50%;
+            background: radial-gradient(circle, var(--steel-light) 0 30%, var(--steel) 31% 60%, var(--cable) 61%);
+            box-shadow: 0 0 0 2px var(--ph-mid), 0 6px 0 2px var(--cable); }
+  .jack .plate { font-size: 10px; padding: 2px 3px; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jack small { font-family: var(--plate); font-size: 9px; letter-spacing:.08em; color: var(--steel-light); }
+  .jack.fell .plate { outline: 2px solid var(--red); }
+  .rail { display:grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .rail button { font-size: 12px; padding: 10px 4px; cursor: pointer; }
+  dialog { background: var(--chassis-dark); color: var(--engrave); border: 1px solid var(--steel-light); padding: 12px;
+           font-family: var(--mono); width: min(320px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.72); }
+  dialog h2 { margin: 0 0 8px; font-size: 15px; color: var(--ph); }
+  dialog .rail { grid-template-columns: 1fr; }
+  #toast { position: fixed; left: 8px; right: 8px; bottom: 10px; display:none; background: var(--ph-bg);
+           color: var(--ph); border: 1px solid var(--ph-dim); padding: 8px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1 class="plate">Switchboard // GPU Matrix</h1>
+
+<section class="screen" aria-live="polite">
+  <div id="gpu" class="gpu">GPU ▸ connecting…</div>
+  <div id="ram" class="bar"></div>
+  <div id="vram" class="bar"></div>
+  <div id="now" class="mid"></div>
+  <div id="queue"></div>
+  <div id="msg" class="msg"></div>
+</section>
+
+<section id="jacks" class="jacks" aria-label="Programs"></section>
+
+<section class="rail">
+  <button class="plate" data-act="/api/give-back">Give GPU back</button>
+  <button class="plate" data-act="/api/queue/resume">Resume queue</button>
+  <button class="plate" data-act="/api/free-gpu">Unload Ollama</button>
+  <button class="plate" data-act="/api/ack">Clear warnings</button>
+</section>
+
+<dialog id="sheet">
+  <h2 id="sheet-title"></h2>
+  <div id="sheet-status" class="dim" style="margin-bottom:8px"></div>
+  <div class="rail" id="sheet-buttons"></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const WORDS = {on: "LIVE", lent: "LENT", starting: "WARMING", trouble: "FAULT", off: "OFF", unknown: "?"};
+let state = null;
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.style.display = "block";
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => (t.style.display = "none"), 5000);
+}
+
+async function post(path, body) {
+  try {
+    const r = await fetch(path, {method: "POST", headers: {"X-Switchboard": "1", "Content-Type": "application/json"},
+                                 body: JSON.stringify(body || {})});
+    const d = await r.json();
+    toast(d.ok ? d.message : ("Couldn't: " + d.error));
+  } catch (e) {
+    toast("Switchboard didn't answer");
+  }
+  refresh();
+}
+
+function bar(node, label, free, total) {
+  node.replaceChildren();
+  if (free == null || !total) { node.append(el("span", {class: "dim"}, label + " -- can't read")); return; }
+  const used = Math.max(0, Math.min(1, 1 - free / total));
+  const share = free / total;
+  node.style.color = share < .12 ? "var(--red)" : share < .25 ? "var(--amber)" : "var(--ph)";
+  const cells = el("span", {class: "cells"});
+  for (let i = 0; i < 24; i++) cells.append(el("i", {class: i < Math.round(used * 24) ? "on" : ""}));
+  node.append(el("span", {}, label), cells, el("span", {}, free.toFixed(1) + "/" + Math.round(total) + " GB free"));
+}
+
+function holderKey(v) {
+  const q = v.queue;
+  if (q.current) return q.current.key;
+  const who = ((v.home || {}).who || "").toLowerCase();
+  if ((v.home || {}).lent && who) {
+    const p = v.programs.find((p) => p.key !== "home" && who.includes(p.name.toLowerCase()));
+    if (p) return p.key;
+  }
+  return "home";
+}
+
+function render(v) {
+  const h = v.holder;
+  const g = $("gpu");
+  g.textContent = "GPU ▸ " + h.text;
+  g.className = "gpu " + h.color;
+  const m = v.memory || {};
+  bar($("ram"), "RAM ", m.ram_free_gb, m.ram_total_gb);
+  bar($("vram"), "VRAM", m.vram_free_gb, m.vram_total_gb);
+  const q = v.queue;
+  $("now").textContent = q.current ? ("NOW  " + q.current.name + " (" + q.current.run_for_text + ")") : "NOW  " + ((v.holder && v.holder.text) || "GPU free");
+  const qn = $("queue");
+  qn.replaceChildren();
+  (q.waiting || []).forEach((j, i) => {
+    qn.append(el("div", {class: "q"},
+      el("span", {}, (i + 1) + ". " + j.name + " (" + j.run_for_text + ")"),
+      el("span", {},
+        el("button", {onclick: () => post("/api/queue/next", {id: String(j.id)})}, "next"), " ",
+        el("button", {onclick: () => post("/api/queue/remove", {id: String(j.id)})}, "remove"))));
+  });
+  if (!(q.waiting || []).length) qn.append(el("div", {class: "dim"}, "QUEUE  empty"));
+  if (q.paused) qn.append(el("div", {class: "msg"}, "QUEUE  paused"));
+  $("msg").textContent = q.message ? "» " + q.message : "";
+
+  const hk = holderKey(v);
+  const jacks = $("jacks");
+  jacks.replaceChildren();
+  for (const p of v.programs) {
+    const lampClass = p.fell_over ? "trouble" : (p.status === "lent" ? "on" : p.status);
+    let word = WORDS[p.status] || "?";
+    if (p.gpu !== "none") word += " · GPU";
+    jacks.append(el("button", {class: "jack" + (p.fell_over ? " fell" : ""), onclick: () => openSheet(p)},
+      el("span", {class: "lamp " + lampClass}),
+      el("span", {class: "socket" + (p.key === hk ? " holds" : "")}),
+      el("span", {class: "plate"}, p.name),
+      el("small", {}, word)));
+  }
+}
+
+function openSheet(p) {
+  $("sheet-title").textContent = p.name;
+  $("sheet-status").textContent = (WORDS[p.status] || p.status) + (p.fell_over ? " · stopped unexpectedly" : "");
+  const b = $("sheet-buttons");
+  b.replaceChildren();
+  const add = (label, fn) => b.append(el("button", {class: "plate", onclick: () => { $("sheet").close(); fn(); }}, label));
+  add("Start", () => post("/api/start", {name: p.name}));
+  add(p.key === "home" ? "Stop (full stop)" : "Stop", () => {
+    if (p.key === "home" && !confirm("Stop " + p.name + "? This writes its pause file (if set), then ends its processes.")) return;
+    post("/api/stop", {name: p.name});
+  });
+  if (p.queueable) {
+    add("Give it the GPU next", () => post("/api/give", {name: p.name}));
+    add("Queue a GPU turn", () => post("/api/queue", {name: p.name}));
+  }
+  add("Close", () => {});
+  $("sheet").showModal();
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("/api/status", {cache: "no-store"});
+    state = await r.json();
+    render(state);
+  } catch (e) {
+    $("gpu").textContent = "GPU ▸ Switchboard isn't answering";
+    $("gpu").className = "gpu red";
+  }
+}
+
+document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => post(b.dataset.act)));
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
