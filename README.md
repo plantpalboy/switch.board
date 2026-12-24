@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.svg" width="100%" alt="switchboard: share one gpu between your programs"></p>
+<p align="center"><img src="docs/banner.gif" width="100%" alt="switchboard: share one gpu between your programs. a typed dog sits on the one gpu and plugs its blue cable into one jack at a time"></p>
 
 # Switchboard
 
